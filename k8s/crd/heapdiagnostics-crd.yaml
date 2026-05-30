@@ -1,0 +1,121 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: heapdiagnostics.diagnostic.com
+  labels:
+    app: heap-diagnostic-agent
+spec:
+  group: diagnostic.com
+  names:
+    kind: HeapDiagnostic
+    listKind: HeapDiagnosticList
+    plural: heapdiagnostics
+    singular: heapdiagnostic
+    shortNames:
+      - hd
+      - heapdiag
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          description: HeapDiagnostic is the Schema for the heapdiagnostics API
+          properties:
+            apiVersion:
+              type: string
+              description: 'APIVersion defines the versioned schema of this representation of an object'
+            kind:
+              type: string
+              description: 'Kind is a string value representing the REST resource this object represents'
+            metadata:
+              type: object
+            spec:
+              type: object
+              description: HeapDiagnosticSpec defines the desired state of HeapDiagnostic
+              properties:
+                podName:
+                  type: string
+                  description: Name of the pod being monitored
+                containerName:
+                  type: string
+                  description: Name of the container being monitored
+                namespace:
+                  type: string
+                  description: Namespace of the pod
+                checkIntervalSeconds:
+                  type: integer
+                  description: Interval between heap checks in seconds
+                  default: 300
+                  minimum: 60
+            status:
+              type: object
+              description: HeapDiagnosticStatus defines the observed state of HeapDiagnostic
+              properties:
+                lastUpdated:
+                  type: string
+                  format: date-time
+                  description: Timestamp of the last update
+                success:
+                  type: boolean
+                  description: Whether the last analysis was successful
+                totalHeapBytes:
+                  type: integer
+                  format: int64
+                  description: Total heap memory in bytes
+                usedHeapBytes:
+                  type: integer
+                  format: int64
+                  description: Used heap memory in bytes
+                heapUsagePercent:
+                  type: number
+                  format: float
+                  description: Heap usage percentage
+                analysisDurationMs:
+                  type: integer
+                  format: int64
+                  description: Duration of the last analysis in milliseconds
+                errorMessage:
+                  type: string
+                  description: Error message if analysis failed
+                topRetainedSets:
+                  type: array
+                  description: Top classes by retained heap size
+                  items:
+                    type: object
+                    properties:
+                      className:
+                        type: string
+                      instanceCount:
+                        type: integer
+                        format: int64
+                      shallowSizeBytes:
+                        type: integer
+                        format: int64
+                      retainedSizeBytes:
+                        type: integer
+                        format: int64
+                      retainedToShallowRatio:
+                        type: number
+                        format: float
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Pod
+          type: string
+          description: Pod name
+          jsonPath: .spec.podName
+        - name: Heap Usage
+          type: string
+          description: Heap usage percentage
+          jsonPath: .status.heapUsagePercent
+        - name: Last Updated
+          type: date
+          description: Last update timestamp
+          jsonPath: .status.lastUpdated
+        - name: Success
+          type: boolean
+          description: Analysis success status
+          jsonPath: .status.success
